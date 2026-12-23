@@ -1,46 +1,23 @@
-import { Component, EventEmitter, Output, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { NgIf } from '@angular/common';
 
+/** Closes with true only when the person confirms. */
 @Component({
-  standalone: true,
   selector: 'app-confirm-remove-github-modal',
-  imports: [MatButtonModule, MatDialogModule, MatProgressSpinnerModule, NgIf],
+  imports: [MatButtonModule, MatDialogModule],
   template: `
-    <h2 mat-dialog-title>Remove GitHub Token</h2>
+    <h2 mat-dialog-title>Disconnect GitHub?</h2>
     <mat-dialog-content>
-      <p>
-        Do you want to remove your GitHub token? This will delete all your
-        synced data with the application.
-      </p>
+      This deletes your saved GitHub access and all your synced data from this app. Nothing on GitHub
+      changes.
     </mat-dialog-content>
-
     <mat-dialog-actions align="end">
-      <ng-container *ngIf="!loading; else loadingTpl">
-        <button mat-button (click)="onClose.emit()">Close</button>
-        <button mat-flat-button color="warn" (click)="onConfirm.emit()">
-          Confirm
-        </button>
-      </ng-container>
-      <ng-template #loadingTpl>
-        <div class="flex justify-center w-full bg-primary py-2 rounded-md">
-          <mat-progress-spinner
-            mode="indeterminate"
-            diameter="24"
-            color="accent"
-            strokeWidth="3"
-          >
-          </mat-progress-spinner>
-        </div>
-      </ng-template>
+      <button mat-button type="button" mat-dialog-close>Cancel</button>
+      <button mat-flat-button type="button" color="warn" [mat-dialog-close]="true">
+        Disconnect and delete
+      </button>
     </mat-dialog-actions>
   `,
 })
-export class ConfirmRemoveGithubModalComponent {
-  @Input() loading = false;
-
-  @Output() onConfirm = new EventEmitter<void>();
-  @Output() onClose = new EventEmitter<void>();
-}
+export class ConfirmRemoveGithubModalComponent {}

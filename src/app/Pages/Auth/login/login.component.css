@@ -3,7 +3,6 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: #f9fafb;
   padding: 1.5rem;
 }
 
@@ -20,105 +19,61 @@
   font-size: 1.5rem;
   font-weight: 700;
   color: #111827;
-  margin-bottom: 0.25rem;
+  margin: 0 0 0.25rem;
 }
 
 .login-subtitle {
-  color: #6b7280;
-  font-size: 0.875rem;
-  margin-bottom: 1.5rem;
+  color: #4b5563;
+  margin: 0 0 1.5rem;
 }
 
-.form-group {
-  margin-bottom: 1.25rem;
-}
-
-label {
-  display: block;
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-  color: #374151;
-}
-
-.form-input {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #d1d5db;
+.notice {
+  background: #fef2f2;
+  color: #991b1b;
   border-radius: 0.5rem;
-  font-size: 1rem;
-  transition: border-color 0.2s;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: #3b82f6;
-}
-
-.btn-primary {
-  width: 100%;
   padding: 0.75rem;
-  background: #3b82f6;
-  color: white;
-  border: none;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
+  margin: 0 0 1rem;
 }
 
-.btn-primary:disabled {
-  background: #93c5fd;
-  cursor: not-allowed;
-}
-
-.btn-primary:hover:enabled {
-  background: #2563eb;
-}
-
-.divider {
-  text-align: center;
-  margin: 1.5rem 0;
-  font-size: 0.875rem;
-  color: #9ca3af;
-  position: relative;
-}
-
-.divider::before,
-.divider::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 45%;
-  height: 1px;
-  background: #e5e7eb;
-}
-
-.divider::before {
-  left: 0;
-}
-
-.divider::after {
-  right: 0;
-}
-
-.btn-github {
+.btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
   gap: 0.5rem;
+  width: 100%;
   padding: 0.75rem;
-  background: #111827;
-  color: white;
-  border: none;
+  margin-bottom: 0.75rem;
   border-radius: 0.5rem;
+  border: 1px solid #111827;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
-.btn-github:hover {
-  background: #000;
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.btn-github {
+  background: #111827;
+  color: white;
+}
+
+.btn-demo {
+  background: white;
+  color: #111827;
+}
+
+.hint {
+  color: #4b5563;
+  font-size: 0.875rem;
+  text-align: center;
+  margin: 0;
 }
 
 .github-icon {

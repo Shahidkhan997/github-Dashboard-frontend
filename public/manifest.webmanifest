@@ -1,6 +1,6 @@
 {
-  "name": "frontend",
-  "short_name": "frontend",
+  "name": "GitHub Dashboard",
+  "short_name": "Dashboard",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

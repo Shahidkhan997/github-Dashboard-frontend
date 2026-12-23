@@ -1,16 +1,16 @@
-import { AuthService } from '@Services/auth.service';
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
+import { AuthService } from '@Services/auth.service';
 
-export const guestGuard: CanActivateFn = (route, state) => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-  if (authService.isLoggedIn()) {
-    // If user is logged in, redirect to the dashboard
-    router.navigate(['/']);
-    return false;
-  } else {
-    // If user is not logged in, allow access to the route
-    return true;
-  }
+/** Sends people who are already signed in to the dashboard. */
+export const guestGuard: CanActivateFn = () => {
+  const dashboard = inject(Router).createUrlTree(['/dashboard']);
+  return inject(AuthService)
+    .isSignedIn()
+    .pipe(
+      map((signedIn) => (signedIn ? dashboard : true)),
+      // If the backend is down, still show the sign-in page, which explains the problem.
+      catchError(() => of(true))
+    );
 };

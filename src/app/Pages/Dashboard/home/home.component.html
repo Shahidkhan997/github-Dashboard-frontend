@@ -1,16 +1,43 @@
-<!-- <app-page-title text="Dashboard"></app-page-title>
-<div class="flex flex-wrap items-stretch justify-start gap-5 w-full ">
-    <app-dashboard-cards title="Organizations" [value]="userData?.github?.organizations || 0"
-        bgClass="from-sky-800  to-blue-700" />
-    <app-dashboard-cards title="Public Repos" [value]="userData?.github?.public_repos || 0"
-        bgClass="from-primary/80 to-blue-700" />
-    <app-dashboard-cards title="Private Repose" [value]="userData?.github?.private_repos || 0"
-        bgClass="from-blue-700 to-blue-800" />
-    <app-dashboard-cards title="Followers" [value]="userData?.github?.followers || 0"
-        bgClass="from-indigo-700  to-indigo-800" />
-    <app-dashboard-cards title="Following" [value]="userData?.github?.following || 0"
-        bgClass="from-sky-700  to-sky-800" />
+<app-page-title text="Overview" />
 
-</div> -->
+@if (session(); as current) {
+  <div class="mb-4 flex flex-wrap items-center gap-4">
+    @if (current.isDemo) {
+      <span>You are looking at made-up sample data.</span>
+    } @else {
+      <button mat-flat-button type="button" [disabled]="syncing()" (click)="sync()">
+        {{ syncing() ? 'Syncing…' : 'Sync with GitHub' }}
+      </button>
+      <span class="text-gray-600">
+        @if (current.lastSyncAt) {
+          Last synced {{ current.lastSyncAt | date: 'medium' }}
+        } @else {
+          Not synced yet. Start a sync to load your data.
+        }
+      </span>
+    }
+  </div>
+}
 
-<!-- <app-repo-detail></app-repo-detail> -->
+@if (syncing()) {
+  <mat-progress-bar mode="indeterminate" class="mb-4" aria-label="Syncing with GitHub" />
+}
+
+@if (syncErrors().length) {
+  <div class="mb-4 rounded-md bg-amber-50 p-4 text-amber-900" role="alert">
+    <strong>Some data could not be synced:</strong>
+    <ul class="list-disc pl-5">
+      @for (error of syncErrors(); track error) {
+        <li>{{ error }}</li>
+      }
+    </ul>
+  </div>
+}
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  @for (card of cards(); track card.name) {
+    <a routerLink="/explore" [queryParams]="{ collection: card.name }" class="block">
+      <app-dashboard-cards [title]="card.label" [value]="card.count" />
+    </a>
+  }
+</div>

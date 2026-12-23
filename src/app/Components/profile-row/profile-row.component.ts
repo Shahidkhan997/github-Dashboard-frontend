@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { MatDivider } from '@angular/material/divider';
 
 @Component({
@@ -8,6 +8,6 @@ import { MatDivider } from '@angular/material/divider';
   styleUrl: './profile-row.component.css',
 })
 export class ProfileRowComponent {
-  @Input() key: string = '';
-  @Input() value: string = '';
+  readonly key = input.required<string>();
+  readonly value = input<string | null>();
 }

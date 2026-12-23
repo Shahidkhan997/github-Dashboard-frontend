@@ -1,111 +1,78 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ActivatedRoute, Router } from '@angular/router';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { RouterLink } from '@angular/router';
+import { forkJoin, map } from 'rxjs';
 import { DashboardCardsComponent } from '@Components/dashboard-cards/dashboard-cards.component';
 import { PageTitleComponent } from '@Components/page-title/page-title.component';
-import { ENUMS } from '@Constants/index';
-import { LocalStorageService } from '@Services/local-storage.service';
-import { GitHubService, Integration } from 'app/services/github.service';
-import { ReposComponent } from '../repos/repos.component';
+import { CollectionName } from '@CustomTypes/index';
+import { AuthService } from '@Services/auth.service';
+import { GithubService } from '@Services/github.service';
+import { ToastserviceService } from '@Services/toastservice.service';
+
+interface Card {
+  name: CollectionName;
+  label: string;
+  count: number;
+}
 
 @Component({
   selector: 'app-home',
-  standalone: true,
-  imports: [PageTitleComponent, DashboardCardsComponent,CommonModule,MatCardModule,MatIconModule,MatButtonModule,MatExpansionModule,MatProgressSpinnerModule,ReposComponent],
+  imports: [
+    DashboardCardsComponent,
+    DatePipe,
+    MatButtonModule,
+    MatProgressBarModule,
+    PageTitleComponent,
+    RouterLink,
+  ],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css',
-  providers:[GitHubService]
 })
-export class HomeComponent {
-  userData: any = {};
-  integration: Integration={connected:false}
-  loading = false;
-  syncing = false;
+export class HomeComponent implements OnInit {
+  private readonly auth = inject(AuthService);
+  private readonly github = inject(GithubService);
+  private readonly toast = inject(ToastserviceService);
 
-  constructor(
-    private githubService: GitHubService,
-    private router: Router,
-    private route: ActivatedRoute,private localStorage: LocalStorageService
-  ) {}
+  readonly session = this.auth.session;
+  readonly cards = signal<Card[]>([]);
+  readonly syncing = signal(false);
+  readonly syncErrors = signal<string[]>([]);
 
-  ngOnInit() {
-    // Subscribe to integration status
-    this.githubService.integrationStatus$.subscribe((status) => {
-      this.integration = status;
-    });
-    this.userData = this.localStorage.getData(ENUMS.userData);
-    // Check for callback parameters
-    this.route.queryParams.subscribe((params) => {
-      // ✅ Extract and store token if present
-      console.log(params)
-      if (params['token']) {
-        this.localStorage.setData('access_token', params['token']);
-        console.log('GitHub token saved to local storage.');
-      }
-  
-      // ✅ Show messages based on integration status
-      if (params["status"] === "success") {
-        alert('GitHub integration connected successfully!');
-       const data=  this.githubService.checkIntegrationStatus();
-       
-      } else if (params["status"] === "error") {
-        alert(`Connection failed: ${params["message"] || "Unknown error"}`);
-      }
-    });
+  ngOnInit(): void {
+    this.loadCards();
   }
 
-  connectGitHub() {
-    this.loading = true;
-    this.githubService.getConnectUrl().subscribe({
-      next: (response) => {
-        window.location.href = response.authUrl;
+  sync(): void {
+    this.syncing.set(true);
+    this.syncErrors.set([]);
+    this.github.sync().subscribe({
+      next: ({ errors }) => {
+        this.syncing.set(false);
+        this.syncErrors.set(errors);
+        this.toast.successMessage(errors.length ? 'Sync finished with some gaps' : 'Sync finished');
+        this.loadCards();
+        // Updates the "last synced" time.
+        this.auth.refresh().subscribe({ error: (error) => this.toast.requestFailed(error) });
       },
-      error: (error) => {
-        console.error("Error getting connect URL:", error);
-       
-        this.loading = false;
+      error: (error: HttpErrorResponse) => {
+        this.syncing.set(false);
+        this.toast.requestFailed(error);
       },
     });
   }
 
-  removeIntegration() {
-    this.loading = true;
-    this.githubService.removeIntegration().subscribe({
-      next: () => {
- 
-        this.githubService.checkIntegrationStatus();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error("Error removing integration:", error);
-
-        this.loading = false;
-      },
-    });
+  private loadCards(): void {
+    forkJoin([this.github.getCollections(), this.github.getSummary()])
+      .pipe(
+        map(([collections, summary]) =>
+          collections.map(({ name, label }) => ({ name, label, count: summary[name] }))
+        )
+      )
+      .subscribe({
+        next: (cards) => this.cards.set(cards),
+        error: (error: HttpErrorResponse) => this.toast.requestFailed(error),
+      });
   }
-
-  syncData() {
-    this.syncing = true;
-    this.githubService.syncData().subscribe({
-      next: () => {
-       
-        this.syncing = false;
-      },
-      error: (error) => {
-        console.error("Error syncing data:", error);
-        
-        this.syncing = false;
-      },
-    });
-  }
-
-  viewData() {
-    this.router.navigate(["/data-viewer"]);
-  }
-
 }

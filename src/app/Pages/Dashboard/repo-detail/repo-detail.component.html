@@ -1,13 +1,27 @@
-<app-page-title text="Repo Detail"></app-page-title>
-<div class="relative h-max" [class.opacity-60]="loading" [class.pointer-events-none]="loading">
-    <app-grid-loader *ngIf="loading"></app-grid-loader>
-    <ag-grid-angular style="width: 100% !important; height: 100px !important;" [theme]="theme"
-        paginationAutoPageSize="true" [suppressCellFocus]="true" [rowData]="repoRowData" [columnDefs]="repoCols"
-        [animateRows]="true" />
-</div>
+<a routerLink="/explore" class="text-blue-700 underline">Back to all repositories</a>
 
-<div *ngIf="!loading">
-    <app-repo-pulls *ngIf="pullData" [data]="pullData" />
-    <app-repo-commits *ngIf="commitData" [data]="commitData" />
-    <app-repo-issues *ngIf="issuesData" [data]="issuesData" />
-</div>
+@if (notFound()) {
+  <p class="mt-4" role="alert">This repository was not found.</p>
+}
+
+@if (repository(); as repo) {
+  <app-page-title [text]="repo.full_name" class="block mt-2" />
+  <p class="!mb-2">{{ repo.description || 'No description' }}</p>
+  <p class="!mb-4 text-gray-600">
+    {{ repo.language || 'No main language' }} · {{ repo.stargazers_count }} stars ·
+    {{ repo.forks_count }} forks · {{ repo.open_issues_count }} open issues
+    @if (repo.html_url) {
+      · <a [href]="repo.html_url" target="_blank" rel="noopener" class="text-blue-700 underline">Open on GitHub</a>
+    }
+  </p>
+
+  <mat-tab-group>
+    @for (tab of tabs(); track tab.name) {
+      <mat-tab [label]="tab.label">
+        <ng-template matTabContent>
+          <app-data-grid class="block pt-4" [collection]="tab" [repositoryId]="repo.id" />
+        </ng-template>
+      </mat-tab>
+    }
+  </mat-tab-group>
+}

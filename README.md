@@ -1,59 +1,52 @@
-# Frontend
+# GitHub Dashboard: frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.0.
+A dashboard for browsing your GitHub repositories, commits, pull requests and issues in one place.
+It works with the [backend](https://github.com/Shahidkhan997/github-Dashboard-backend).
 
-## Development server
+**Built with:** Angular 19, TypeScript, AG Grid, Angular Material, Tailwind CSS, RxJS
 
-To start a local development server, run:
+## Features
 
-```bash
-ng serve
-```
+- Sign in with GitHub, or try a demo with made-up data
+- Tables that page, sort, filter and search on the server, so large data sets stay fast
+- A page for each repository with its commits, pull requests and issues
+- Sync on demand, with a clear list of anything that could not be loaded
+- Disconnect and delete all synced data
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Run it
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+1. Start the backend. Its README explains how; demo mode needs no GitHub setup.
+2. Then, with Node.js 20 or later:
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+Open http://localhost:4200 and choose **Try the demo**.
 
-To build the project run:
+The development server forwards `/api` to `http://localhost:3000` (see `proxy.conf.json`). In
+production, serve the app and the API from the same address.
+
+## Test it
 
 ```bash
-ng build
+npm run test:ci
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+This needs Chrome.
 
-## Running unit tests
+## How it works
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+| Folder in `src/app` | What it does |
+| --- | --- |
+| `Pages` | Sign-in, overview, data explorer, repository and profile pages |
+| `Components/data-grid` | One table component, used for every kind of data |
+| `shared/services` | Requests to the backend, and who is signed in |
+| `shared/guards`, `shared/interceptors` | Protect pages, and handle a session that ends |
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **Tables:** AG Grid asks for a block of rows. `data-source.ts` turns its row range, sort and filters
+  into an API request. The columns come from the backend, so a new table needs no new frontend code.
+- **Sign-in:** the session is an `HttpOnly` cookie that JavaScript cannot read. The app asks the
+  backend who is signed in, and the guards wait for that answer.
+- **State:** components use Angular signals. Pages are loaded only when they are opened.

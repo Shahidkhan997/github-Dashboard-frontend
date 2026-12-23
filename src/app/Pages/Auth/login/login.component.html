@@ -1,51 +1,35 @@
-<div class="login-container">
+<main class="login-container">
   <div class="login-card">
-    <h2 class="login-title">Welcome Back</h2>
-    <p class="login-subtitle">Sign in to your account</p>
+    <h1 class="login-title">GitHub Dashboard</h1>
+    <p class="login-subtitle">Browse your repositories, commits, pull requests and issues in one place.</p>
 
-    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          [(ngModel)]="email"
-          name="email"
-          required
-          class="form-input"
-        />
-      </div>
+    @if (message()) {
+      <p class="notice" role="alert">{{ message() }}</p>
+    }
+    @if (unavailable()) {
+      <p class="notice" role="alert">The server is not responding. Please try again in a moment.</p>
+    }
 
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          [(ngModel)]="password"
-          name="password"
-          required
-          class="form-input"
-        />
-      </div>
-
-      <button
-        type="submit"
-        [disabled]="!loginForm.form.valid"
-        class="btn-primary"
-      >
-        Login
-      </button>
-    </form>
-
-    <div class="divider">OR</div>
-
-    <button class="btn-github" (click)="loginWithGithub()">
-      <svg class="github-icon" fill="currentColor" viewBox="0 0 24 24">
-        <path
-          d="M12 .5C5.4.5 0 5.9 0 12.5c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.5-4-1.5-.5-1.2-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 .1 1.5 1.5 1.5 1.5.9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.7-1.4-2.7-.3-5.5-1.4-5.5-6.1 0-1.4.5-2.6 1.3-3.6-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.3a11.7 11.7 0 0 1 6 0C18.8 6.4 20 6.8 20 6.8c.7 1.7.2 3 .1 3.3.8 1 1.3 2.2 1.3 3.6 0 4.7-2.8 5.8-5.5 6.1.4.3.8 1 .8 2v3c0 .3.2.8.8.6A12 12 0 0 0 24 12.5C24 5.9 18.6.5 12 .5z"
-        />
-      </svg>
-      Login with GitHub
-    </button>
+    @if (options(); as available) {
+      @if (available.github) {
+        <button type="button" class="btn btn-github" [disabled]="loading()" (click)="signInWithGithub()">
+          <svg class="github-icon" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+          Sign in with GitHub
+        </button>
+      }
+      @if (available.demo) {
+        <button type="button" class="btn btn-demo" [disabled]="loading()" (click)="signInToDemo()">
+          Try the demo
+        </button>
+        <p class="hint">The demo uses made-up data. No account needed.</p>
+      }
+      @if (!available.github && !available.demo) {
+        <p class="notice" role="alert">No sign-in method is set up on this server.</p>
+      }
+    }
   </div>
-</div>
+</main>

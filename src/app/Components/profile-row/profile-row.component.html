@@ -1,5 +1,5 @@
-<div class="flex justify-between items-center p-4">
-    <span class="font-medium">{{key}}</span>
-    <span class="text-gray-600">{{value}}</span>
+<div class="flex justify-between items-center gap-4 p-4">
+  <span class="font-medium">{{ key() }}</span>
+  <span class="text-gray-600">{{ value() || 'Not set' }}</span>
 </div>
 <mat-divider />

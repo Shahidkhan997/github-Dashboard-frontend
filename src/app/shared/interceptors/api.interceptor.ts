@@ -1,85 +1,23 @@
-import { API_BASE_URL, API_URL, ENUMS } from '@Constants/index';
-import { LocalStorageService } from '@Services/local-storage.service';
-import {
-  HttpClient,
-  HttpErrorResponse,
-  HttpInterceptorFn,
-} from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { catchError, throwError } from 'rxjs';
+import { API_BASE_URL } from '@Constants/index';
+import { AuthService } from '@Services/auth.service';
 
-export const apiInterceptor: HttpInterceptorFn = (req, next) => {
-  const localStorage = inject(LocalStorageService);
-  const accessToken = localStorage.getData(ENUMS.accessToken);
-  if (accessToken) {
-    const clonedReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-    });
+/** If the session ends while someone is working, take them to the sign-in page. */
+export const sessionInterceptor: HttpInterceptorFn = (req, next) => {
+  // The session check expects a 401 when signed out, and handles it itself.
+  if (req.url.startsWith(`${API_BASE_URL}/auth/`)) return next(req);
 
-    return next(clonedReq);
-  }
-
-  return next(req);
-};
-
-export const refreshTokenInterceptor: HttpInterceptorFn = (req, next) => {
-  const localStorage = inject(LocalStorageService);
-  const http = inject(HttpClient);
+  const auth = inject(AuthService);
   const router = inject(Router);
-  // Skip refresh logic for refresh-token call itself to avoid recursion
-  const isRefreshTokenCall = req.url.includes(API_URL.autoLogin);
-
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      const refreshToken = localStorage.getData(ENUMS.refreshToken);
-
       if (error.status === 401) {
-        if (
-          refreshToken &&
-          !isRefreshTokenCall &&
-          !req.headers.has('X-Retry')
-        ) {
-          return http
-            .post<any>(`${API_BASE_URL}/${API_URL.autoLogin}`, {
-              refreshToken,
-            })
-            .pipe(
-              switchMap((res) => {
-                const newAccessToken = res?.data?.accessToken;
-
-                if (newAccessToken) {
-                  localStorage.setJwtTokens(res.data);
-                  localStorage.setData(ENUMS.userData, res.data.userData);
-
-                  // Retry original request with new token
-                  const retryReq = req.clone({
-                    setHeaders: {
-                      Authorization: `Bearer ${newAccessToken}`,
-                    },
-                    headers: req.headers.set('X-Retry', 'true'), // mark as retried
-                  });
-
-                  return next(retryReq);
-                }
-                localStorage.removeData(ENUMS.refreshToken);
-                localStorage.removeData(ENUMS.userData);
-                router.navigate(['/auth/signin']);
-                return throwError(() => error);
-              })
-            );
-        } else {
-          localStorage.removeData(ENUMS.refreshToken);
-          localStorage.removeData(ENUMS.userData);
-          router.navigate(['/auth/signin']);
-          return throwError(() => error);
-        }
+        auth.clear();
+        router.navigate(['/auth/signin'], { queryParams: { error: 'expired' } });
       }
-      // If already retried or no refresh token, just forward the error
       return throwError(() => error);
     })
   );

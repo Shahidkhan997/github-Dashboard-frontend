@@ -1,9 +1,5 @@
-import { DashboardLayoutComponent } from '@Layouts/dashboard-layout/dashboard-layout.component';
 import { Routes } from '@angular/router';
-import { HomeComponent } from './home/home.component';
-import { ProfileComponent } from './profile/profile.component';
-import { ReposComponent } from '@Pages/Dashboard/repos/repos.component';
-import { RepoDetailComponent } from './repo-detail/repo-detail.component';
+import { DashboardLayoutComponent } from '@Layouts/dashboard-layout/dashboard-layout.component';
 
 export const routes: Routes = [
   {
@@ -11,10 +7,27 @@ export const routes: Routes = [
     component: DashboardLayoutComponent,
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', component: HomeComponent },
-      { path: 'profile', component: ProfileComponent },
-      { path: 'repos', component: ReposComponent },
-      { path: 'repo/detail/:repoId', component: RepoDetailComponent },
+      {
+        path: 'dashboard',
+        title: 'Overview | GitHub Dashboard',
+        loadComponent: () => import('./home/home.component').then((m) => m.HomeComponent),
+      },
+      {
+        path: 'explore',
+        title: 'Explore data | GitHub Dashboard',
+        loadComponent: () => import('./repos/repos.component').then((m) => m.ReposComponent),
+      },
+      {
+        path: 'repositories/:repoId',
+        title: 'Repository | GitHub Dashboard',
+        loadComponent: () =>
+          import('./repo-detail/repo-detail.component').then((m) => m.RepoDetailComponent),
+      },
+      {
+        path: 'profile',
+        title: 'Profile | GitHub Dashboard',
+        loadComponent: () => import('./profile/profile.component').then((m) => m.ProfileComponent),
+      },
     ],
   },
 ];

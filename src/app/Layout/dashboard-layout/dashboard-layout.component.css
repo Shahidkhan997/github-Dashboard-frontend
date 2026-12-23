@@ -1,0 +1,36 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.topbar {
+  flex: none;
+  background: var(--color-primary);
+  color: white;
+  --mdc-icon-button-icon-color: white;
+}
+
+.demo-badge {
+  margin-left: auto;
+  padding: 0.125rem 0.75rem;
+  border-radius: 1rem;
+  background: white;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.shell {
+  flex: 1;
+  background: var(--color-light);
+}
+
+.menu {
+  width: 220px;
+}
+
+/* Buttons centre their text; links do not. */
+.menu button {
+  text-align: left;
+}

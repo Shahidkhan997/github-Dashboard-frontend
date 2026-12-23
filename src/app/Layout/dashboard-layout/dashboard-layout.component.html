@@ -1,22 +1,39 @@
-<div class="flex h-screen">
-    <!-- Sidebar -->
-    <app-sidebar></app-sidebar>
+<mat-toolbar class="topbar">
+  <button mat-icon-button type="button" aria-label="Open or close the menu" (click)="menu.toggle()">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span class="ml-2 font-semibold">GitHub Dashboard</span>
+  @if (session()?.isDemo) {
+    <span class="demo-badge">Demo data</span>
+  }
+</mat-toolbar>
 
-    <!-- Main Content -->
-    <div class="flex-1 flex flex-col justify-start">
-        <!-- Topbar -->
-        <header>
-            <mat-toolbar class="!bg-primary">
-                <button mat-icon-button (click)="toggleSidenav()">
-                    <mat-icon class="!text-light">menu</mat-icon>
-                </button>
-                <span class="ml-4 text-lg font-semibold text-light">Sred.io</span>
-            </mat-toolbar>
-        </header>
+<mat-sidenav-container class="shell">
+  <mat-sidenav #menu [mode]="isSmall() ? 'over' : 'side'" [opened]="!isSmall()" class="menu">
+    <mat-nav-list>
+      @for (item of links; track item.link) {
+        <a
+          mat-list-item
+          [routerLink]="item.link"
+          routerLinkActive
+          #active="routerLinkActive"
+          [activated]="active.isActive"
+          (click)="closeIfSmall(menu)"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.text }}</span>
+        </a>
+      }
+      <button mat-list-item type="button" (click)="signOut()">
+        <mat-icon matListItemIcon>logout</mat-icon>
+        <span matListItemTitle>Sign out</span>
+      </button>
+    </mat-nav-list>
+  </mat-sidenav>
 
-        <!-- Router View -->
-        <main class="flex-1 p-6  !overflow-x-hidden">
-            <router-outlet></router-outlet>
-        </main>
-    </div>
-</div>
+  <mat-sidenav-content>
+    <main class="p-4 md:p-6">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

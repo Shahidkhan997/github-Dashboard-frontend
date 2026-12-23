@@ -1,28 +1,22 @@
-import { ApplicationConfig, provideZoneChangeDetection, isDevMode } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideToastr } from 'ngx-toastr';
-import { routes } from './app.routes';
-import { provideAnimations } from '@angular/platform-browser/animations';
-import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import {
-  apiInterceptor,
-  refreshTokenInterceptor,
-} from '@Interceptors/api.interceptor';
+import { ApplicationConfig, isDevMode, provideZoneChangeDetection } from '@angular/core';
+import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { provideToastr } from 'ngx-toastr';
+import { sessionInterceptor } from '@Interceptors/api.interceptor';
+import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
-  
   providers: [
-    provideHttpClient(
-      withInterceptors([apiInterceptor, refreshTokenInterceptor])
-    ),
+    provideHttpClient(withInterceptors([sessionInterceptor])),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
     provideAnimations(),
-    provideToastr(), provideServiceWorker('ngsw-worker.js', {
-            enabled: !isDevMode(),
-            registrationStrategy: 'registerWhenStable:30000'
-          }),
+    provideToastr(),
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

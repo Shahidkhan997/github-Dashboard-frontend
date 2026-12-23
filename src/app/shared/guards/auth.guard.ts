@@ -1,15 +1,15 @@
-import { AuthService } from '@Services/auth.service';
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
+import { AuthService } from '@Services/auth.service';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-  if (authService.isLoggedIn()) {
-    return true;
-  } else {
-   return true
-    router.navigate(['/auth/signin']);
-    return false;
-  }
+/** Sends signed-out visitors to the sign-in page. */
+export const authGuard: CanActivateFn = () => {
+  const signInPage = inject(Router).createUrlTree(['/auth/signin']);
+  return inject(AuthService)
+    .isSignedIn()
+    .pipe(
+      map((signedIn) => signedIn || signInPage),
+      catchError(() => of(signInPage))
+    );
 };

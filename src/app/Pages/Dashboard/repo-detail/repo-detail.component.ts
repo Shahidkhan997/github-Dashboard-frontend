@@ -1,86 +1,42 @@
-import { GridLoaderComponent } from '@Components/Loader/grid-loader/grid-loader.component';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, input, numberAttribute, OnInit, signal } from '@angular/core';
+import { MatTabsModule } from '@angular/material/tabs';
+import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { DataGridComponent } from '@Components/data-grid/data-grid.component';
 import { PageTitleComponent } from '@Components/page-title/page-title.component';
-import { Component } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import type { ColDef } from 'ag-grid-community';
-import { AgGridAngular } from 'ag-grid-angular';
-import { NgIf } from '@angular/common';
-import { themeBalham } from 'ag-grid-community';
-import { RepoPullsComponent } from '@Components/repo-pulls/repo-pulls.component';
-import { RepoCommitsComponent } from '@Components/repo-commits/repo-commits.component';
-import { RepoIssuesComponent } from '@Components/repo-issues/repo-issues.component';
-import { ApiService } from '@Services/api.service';
-import { AsyncHandlerService } from '@Services/async-handler.service';
-import { API_URL } from '@Constants/index';
+import { Collection, CollectionName, Repository } from '@CustomTypes/index';
+import { GithubService } from '@Services/github.service';
 import { ToastserviceService } from '@Services/toastservice.service';
+
+const TABS: CollectionName[] = ['commits', 'pullrequests', 'issues'];
 
 @Component({
   selector: 'app-repo-detail',
-  standalone: true,
-  imports: [
-    PageTitleComponent,
-    GridLoaderComponent,
-    AgGridAngular,
-    NgIf,
-    RepoPullsComponent,
-    RepoCommitsComponent,
-    RepoIssuesComponent,
-  ],
+  imports: [DataGridComponent, MatTabsModule, PageTitleComponent, RouterLink],
   templateUrl: './repo-detail.component.html',
-  styleUrl: './repo-detail.component.css',
 })
-export class RepoDetailComponent {
-  theme = themeBalham;
-  loading: boolean = false;
-  repoRowData: any = [];
-  repoCols: ColDef[] = [];
-  pullData: any = null;
-  commitData: any = null;
-  issuesData: any = null;
+export class RepoDetailComponent implements OnInit {
+  private readonly github = inject(GithubService);
+  private readonly toast = inject(ToastserviceService);
 
-  constructor(
-    private route: ActivatedRoute,
-    private api: ApiService,
-    private asyncHandler: AsyncHandlerService,
-    private toast: ToastserviceService
-  ) {}
+  /** Filled by the router from the address. */
+  readonly repoId = input.required({ transform: numberAttribute });
+
+  readonly repository = signal<Repository | null>(null);
+  readonly tabs = signal<Collection[]>([]);
+  readonly notFound = signal(false);
 
   ngOnInit(): void {
-    const repoId = this.route.snapshot.paramMap.get('repoId');
-    if (repoId) {
-      this.getRepoDetails(repoId);
-    }
-  }
-
-  readyGridData(data: any) {
-    this.repoCols = Object.keys(data).map((key: string) => {
-      return {
-        field: key,
-        filter: true,
-        sortable: true,
-      };
-    });
-
-    this.repoRowData = [data];
-  }
-
-  getRepoDetails(repoId: string) {
-    this.loading = true;
-    this.asyncHandler.handleObservable(
-      this.api.getData(`${API_URL.repodetail}/${repoId}`),
-      (res: any) => {
-        console.log(res.data);
-        this.toast.successMessage(
-          res?.message || 'Repo Detail fetched successfully'
-        );
-        this.readyGridData(res?.data?.repoData);
-        this.pullData = res?.data?.pullRequests;
-        this.commitData = res?.data?.commits;
-        this.issuesData = res?.data?.issues;
+    forkJoin([this.github.getRepository(this.repoId()), this.github.getCollections()]).subscribe({
+      next: ([repository, collections]) => {
+        this.repository.set(repository);
+        this.tabs.set(collections.filter((c) => TABS.includes(c.name)));
       },
-      () => {
-        this.loading = false;
-      }
-    );
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 404) this.notFound.set(true);
+        else this.toast.requestFailed(error);
+      },
+    });
   }
 }
